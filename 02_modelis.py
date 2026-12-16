@@ -1,5 +1,7 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
 
 # Fiksēts nejaušības skaitlis, lai sadalījums katru reizi būtu vienāds un rezultātus varētu atkārtot
 RANDOM_STATE = 42
@@ -47,3 +49,20 @@ print(f"Testa kopa: {len(X_test)} rindas")
 print()
 print("Sugu skaits katrā kopā:")
 print(pd.DataFrame({"Apmācība": y_train.value_counts(), "Tests": y_test.value_counts()}))
+print()
+
+# --- Modeļa apmācība ---
+# Izvēlamies lēmumu koku ar ierobežotu dziļumu (4), lai tas neiemācītos apmācības datus no galvas un lai to būtu viegli saprast
+modelis = DecisionTreeClassifier(max_depth=4, random_state=RANDOM_STATE)
+
+# Apmācām modeli tikai uz apmācības kopas, testa kopu atstājam neaizskartu godīgai pārbaudei
+modelis.fit(X_train, y_train)
+
+# --- Novērtēšana uz testa kopas ---
+# Paredzam sugu testa rindām un salīdzinām ar īstajām sugām
+prognozes = modelis.predict(X_test)
+precizitate = accuracy_score(y_test, prognozes)
+
+pareizi = int((prognozes == y_test).sum())
+print(f"Modelis: lēmumu koks (max_depth=4)")
+print(f"Precizitāte uz testa kopas: {precizitate:.3f} ({pareizi} no {len(y_test)} pareizi)")
