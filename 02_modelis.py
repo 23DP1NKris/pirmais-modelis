@@ -66,3 +66,27 @@ precizitate = accuracy_score(y_test, prognozes)
 pareizi = int((prognozes == y_test).sum())
 print(f"Modelis: lēmumu koks (max_depth=4)")
 print(f"Precizitāte uz testa kopas: {precizitate:.3f} ({pareizi} no {len(y_test)} pareizi)")
+print()
+
+# --- Bāzes līmenis (baseline) ---
+# Atrodam apmācības kopā biežāko sugu, jo "muļķīgākais" modelis vienmēr minētu tieši to
+biezaka_suga = y_train.value_counts().idxmax()
+
+# Aprēķinām, cik precīzs būtu šāds minējums uz testa kopas, lai būtu ar ko salīdzināt īsto modeli
+bazes_precizitate = (y_test == biezaka_suga).mean()
+bazes_pareizi = int((y_test == biezaka_suga).sum())
+
+print("Salīdzinājums ar bāzes līmeni:")
+print(f"{'':<40}{'Precizitāte':>12}{'Pareizi':>12}")
+print(f"{'Modelis (lēmumu koks)':<40}{precizitate:>12.3f}{f'{pareizi}/{len(y_test)}':>12}")
+print(f"{'Bāzes līmenis (vienmēr ' + biezaka_suga + ')':<40}{bazes_precizitate:>12.3f}{f'{bazes_pareizi}/{len(y_test)}':>12}")
+print()
+
+starpiba = precizitate - bazes_precizitate
+if starpiba > 0:
+    print(f"Modelis pārspēj bāzes līmeni par {starpiba * 100:.1f} procentpunktiem "
+          f"({precizitate * 100:.1f}% pret {bazes_precizitate * 100:.1f}%).")
+else:
+    print(f"Modelis NEPĀRSPĒJ bāzes līmeni: tā precizitāte ir {precizitate * 100:.1f}%, "
+          f"bet vienmēr minot '{biezaka_suga}' sanāk {bazes_precizitate * 100:.1f}% "
+          f"(starpība {starpiba * 100:.1f} procentpunkti), tātad modelis nav noderīgs.")
