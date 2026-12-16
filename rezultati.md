@@ -105,3 +105,7 @@ Tātad kļūda radās šaurā robežas zonā (knābis starp 42.35 un 43.35 mm), 
 ## 6. Kam šo modeli NEDRĪKST izmantot
 
 Modeli nedrīkst izmantot, lai noteiktu sugu **pingvīniem no citām vietām vai citām sugām**, piemēram, ja kāds izmēra imperatorpingvīnu vai karaļpingvīnu un gribētu, lai modelis pasaka, kas tas ir. Modelis zina tikai trīs sugas (Adelie, Chinstrap, Gentoo) un **vienmēr** atbildēs ar vienu no tām, pat ja putns ir pavisam cits – lielu karaļpingvīnu ar garu spārnu tas droši vien nosauktu par Gentoo un vēl ar varbūtību 1.00. Turklāt modelis mācījās tikai uz 333 putniem no trim salām Anversa salas reģionā 2007.–2009. gadā, un daļa tā "zināšanu" ir saistīta ar šīm konkrētajām salām (piem., ka uz Torgersen dzīvo tikai Adelie), kas citur nav spēkā. Tāpēc, piemēram, populāciju uzskaitē vai aizsardzības lēmumos citā kolonijā šī modeļa atbildēm nevar uzticēties – tas nekad nepateiks "nezinu" un nevar atpazīt, ka putns ir ārpus tā, ko tas ir redzējis.
+
+## Pašvērtējums
+
+Vislabāk izdevās datu tīrīšana, jo katru izmesto rindu un kolonnu varu pamatot ar konkrētu problēmu šajos datos, un modelis ar 96.4% precizitāti skaidri pārspēj bāzes līmeni (44.0%). Neizdevās tik labi novērtēt rezultāta stabilitāti, jo pārbaudīju tikai vienu datu sadalījumu ar 84 testa rindām, un tāpēc nezinu, cik ļoti precizitāte mainītos ar citu `random_state`. Nākamreiz es izmantotu krosvalidāciju un salīdzinātu lēmumu koku vēl ar kādu citu modeli, kā arī pārbaudītu, vai izotopu kolonnas (Delta 15 N, Delta 13 C) uzlabo rezultātu.
