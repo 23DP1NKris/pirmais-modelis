@@ -100,7 +100,7 @@ Kāpēc modelis kļūdījās tieši šeit? Šis ir neparasts Adelie tēviņš �
 3. knābja garums 43.1 > 42.35 → nonāk šaurā starpzonā;
 4. ķermeņa masa 3500 g ≤ 3837.5 → lapa, kurā apmācības kopā bija tikai **3 putni, visi Chinstrap**.
 
-Tātad kļūda radās šaurā robežas zonā (knābis starp 42.35 un 43.35 mm), kur kokam bija ļoti maz piemēru – tikai 7 apmācības putni – un lēmums balstījās uz 3 rindām. Tāpēc arī varbūtība 1.00 ir maldinoša: modelis bija "pilnīgi pārliecināts", lai gan tam bija tikai 3 piemēri. Vislielākais smieklīgums ir tas, ka putns dzīvo uz **Torgersen** salas, kur datos nav neviena Chinstrap pingvīna (tur ir tikai Adelie), bet šajā zarā koks salu vispār nepārbaudīja. Cilvēks, zinot salu, šo putnu uzreiz nosauktu par Adelie. Turklāt šim putnam ligzdā nebija pilna dējuma (`Clutch Completion` = No, oriģinālajā komentārā "Nest never observed with full clutch."), bet tas nav iemesls kļūdai – modelim šī kolonna nav svarīga.
+Tātad kļūda radās šaurā robežas zonā (knābis starp 42.35 un 43.35 mm), kur kokam bija ļoti maz piemēru – tikai 7 apmācības putni – un lēmums balstījās uz 3 rindām. Tāpēc arī varbūtība 1.00 ir maldinoša: modelis bija "pilnīgi pārliecināts", lai gan tam bija tikai 3 piemēri. Visdīvainākais ir tas, ka putns dzīvo uz **Torgersen** salas, kur datos nav neviena Chinstrap pingvīna (tur ir tikai Adelie), bet šajā zarā koks salu vispār nepārbaudīja. Cilvēks, zinot salu, šo putnu uzreiz nosauktu par Adelie. Turklāt šim putnam ligzdā nebija pilna dējuma (`Clutch Completion` = No, oriģinālajā komentārā "Nest never observed with full clutch."), bet tas nav iemesls kļūdai – modelim šī kolonna nav svarīga.
 
 ## 6. Kam šo modeli NEDRĪKST izmantot
 
