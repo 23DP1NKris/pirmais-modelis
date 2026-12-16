@@ -67,9 +67,59 @@ trukst_izotopu = int(dati[["Delta 15 N (o/oo)", "Delta 13 C (o/oo)"]].isna().any
 dati = dati.drop(columns=["Delta 15 N (o/oo)", "Delta 13 C (o/oo)"])
 print(f"Izmestas izotopu kolonnas Delta 15 N un Delta 13 C (tās trūka {trukst_izotopu} rindās, kuras tādējādi saglabājām)")
 
+print(f"Rindas pēc trūkstošo vērtību apstrādes: {len(dati)}")
+print()
+
+# --- Datums ---
+# Pārvēršam "Date Egg" no teksta (piem. "2007-11-11") par īstu datumu, jo CSV failā tas nolasās kā parasts teksts un ar to nevar rēķināt
+dati["Date Egg"] = pd.to_datetime(dati["Date Egg"], format="%Y-%m-%d")
+
+# Izvelkam no datuma gadu un mēnesi kā skaitļus, jo modelis nesaprot datumu, bet gads parāda pētījuma sezonu (2007-2009) un mēnesis - kad dēta ola
+dati["Gads"] = dati["Date Egg"].dt.year
+dati["Menesis"] = dati["Date Egg"].dt.month
+
+# Izmetam pašu datuma kolonnu, jo tās informācija jau ir gada un mēneša kolonnās un tieša diena tikai sadrumstalotu datus
+dati = dati.drop(columns=["Date Egg"])
+
+# --- Sugu nosaukumi ---
+# Saīsinām sugu nosaukumus līdz pirmajam vārdam (piem. "Adelie Penguin (Pygoscelis adeliae)" -> "Adelie"), jo garie nosaukumi ar latīnisko vārdu iekavās ir neērti un rakstīti ar dažādiem lielajiem burtiem ("Penguin"/"penguin")
+dati["Species"] = dati["Species"].str.split(" ").str[0]
+print(f"Sugas pēc saīsināšanas: {sorted(dati['Species'].unique())}")
+
+# --- Dublikāti ---
+# Pārbaudām un izmetam pilnīgi vienādas rindas, jo pēc ID kolonnu izmešanas divi vienādi ieraksti modelim dotu vienu putnu divreiz un varētu nokļūt gan apmācībā, gan testā
+pirms = len(dati)
+dati = dati.drop_duplicates()
+izmestas["Pilnīgi vienādas rindas (dublikāti)"] = pirms - len(dati)
+print(f"Atrasti un izmesti dublikāti: {izmestas['Pilnīgi vienādas rindas (dublikāti)']}")
+
+# --- Datu tipi ---
+# Ķermeņa masu glabājam kā veselu skaitli, jo tā mērīta veselos gramos, bet trūkstošo vērtību dēļ pandas to bija nolasījis kā daļskaitli
+dati["Body Mass (g)"] = dati["Body Mass (g)"].astype(int)
+
+# Spārna garumu glabājam kā veselu skaitli, jo tas mērīts veselos milimetros un daļskaitļa tips radās tikai trūkstošo vērtību dēļ
+dati["Flipper Length (mm)"] = dati["Flipper Length (mm)"].astype(int)
+
+# Teksta kolonnas ar dažām iespējamām vērtībām pārvēršam par kategorijām, jo tās nav brīvs teksts, bet fiksēts vērtību saraksts (salas, dzimumi, sugas, Yes/No)
+for kolonna in ["Species", "Island", "Sex", "Clutch Completion"]:
+    dati[kolonna] = dati[kolonna].astype("category")
+
+print()
+print("Datu tipi pēc tīrīšanas:")
+print(dati.dtypes)
+print()
+
+# --- Saglabāšana ---
+# Saglabājam iztīrītos datus jaunā failā repozitorija saknē, lai oriģinālais fails dati/penguins_raw.csv paliktu neskarts
+dati.to_csv("tirs.csv", index=False)
+
+print("===== KOPSAVILKUMS =====")
+print(f"Rindu skaits sākumā: {sakuma_rindas}")
 print("Izmestās rindas pēc iemesla:")
 for iemesls, skaits in izmestas.items():
     print(f"  {iemesls}: {skaits}")
 print(f"Kopā izmestas rindas: {sakuma_rindas - len(dati)}")
-print(f"Atlikušās rindas: {len(dati)}")
+print(f"Rindu skaits beigās: {len(dati)}")
+print(f"Kolonnas tirs.csv failā ({dati.shape[1]}): {list(dati.columns)}")
 print(f"Vēl palikušās trūkstošās vērtības: {int(dati.isna().sum().sum())}")
+print("Iztīrītie dati saglabāti failā tirs.csv")
