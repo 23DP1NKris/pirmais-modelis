@@ -90,3 +90,47 @@ else:
     print(f"Modelis NEPĀRSPĒJ bāzes līmeni: tā precizitāte ir {precizitate * 100:.1f}%, "
           f"bet vienmēr minot '{biezaka_suga}' sanāk {bazes_precizitate * 100:.1f}% "
           f"(starpība {starpiba * 100:.1f} procentpunkti), tātad modelis nav noderīgs.")
+print()
+
+# --- Svarīgākās kolonnas ---
+# Lēmumu koks katrai pazīmei dod svaru (feature_importances_), kas parāda, cik ļoti tā palīdzēja atdalīt sugas
+svari = pd.Series(modelis.feature_importances_, index=X.columns)
+
+# One-hot kodēšana vienu kolonnu (piem. "Island") sadalīja vairākās ("Island_Dream", "Island_Torgersen"), tāpēc to svarus saskaitām atpakaļ pie sākotnējās kolonnas
+def sakotneja_kolonna(nosaukums):
+    for kolonna in kategoriskas:
+        if nosaukums.startswith(kolonna + "_"):
+            return kolonna
+    return nosaukums
+
+svari_pa_kolonnam = svari.groupby(sakotneja_kolonna).sum().sort_values(ascending=False)
+
+print("Pazīmju svarīgums (sākotnējās kolonnas):")
+for kolonna, svars in svari_pa_kolonnam.items():
+    print(f"  {kolonna:<25}{svars:.3f}")
+print()
+print(f"Divas svarīgākās kolonnas: {svari_pa_kolonnam.index[0]} un {svari_pa_kolonnam.index[1]}")
+print()
+
+# --- Kļūdainās prognozes ---
+# Apskatām konkrētas testa rindas, kurās modelis kļūdījās, lai saprastu, kur tas jūk
+kludas = X_test[prognozes != y_test].copy()
+
+if len(kludas) > 0:
+    print(f"Testa rindas, kurās modelis kļūdījās ({len(kludas)}):")
+    # Rādām sākotnējās (nekodētās) vērtības no tirs.csv, jo tās ir vieglāk lasīt nekā 0/1 kolonnas
+    tabula = dati.loc[kludas.index, pazimes].copy()
+    tabula["Īstā suga"] = y_test[kludas.index]
+    tabula["Prognozētā suga"] = prognozes[prognozes != y_test]
+    with pd.option_context("display.width", 200, "display.max_columns", 20):
+        print(tabula)
+else:
+    # Ja kļūdu nav, meklējam pareizo prognozi, kurā modelis bija visnedrošākais (mazākā varbūtība īstajai sugai)
+    varbutibas = modelis.predict_proba(X_test)
+    klases = list(modelis.classes_)
+    ista_varbutiba = [varbutibas[i, klases.index(s)] for i, s in enumerate(y_test)]
+    poz = int(pd.Series(ista_varbutiba).idxmin())
+    idx = X_test.index[poz]
+    print("Modelis testa kopā nekļūdījās nevienā rindā.")
+    print(f"Visnedrošākā pareizā prognoze (rinda {idx}, varbūtība īstajai sugai {ista_varbutiba[poz]:.3f}):")
+    print(dati.loc[idx, pazimes + [MERKIS]])
