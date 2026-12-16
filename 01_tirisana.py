@@ -45,3 +45,31 @@ dati = dati.drop(columns=["Comments"])
 print(f"Izmestas {kolonnas_sakuma - dati.shape[1]} kolonnas, kuras nav derīgas kā pazīmes")
 print(f"Atlikušās kolonnas ({dati.shape[1]}): {list(dati.columns)}")
 print(f"Rindu skaits pēc kolonnu izmešanas (rindas vēl netiek mestas ārā): {len(dati)}")
+print()
+
+# --- Trūkstošās vērtības ---
+# Šeit glabāsim, cik rindas izmestas un kāpēc, lai beigās varētu izdrukāt katru iemeslu atsevišķi
+izmestas = {}
+
+# Izmetam rindas bez ķermeņa mēriem, jo 2 putniem (pa vienam Adelie un Gentoo) nav izmērīts neviens no četriem mēriem un tieši tie ir galvenās pazīmes sugas noteikšanai
+meri = ["Culmen Length (mm)", "Culmen Depth (mm)", "Flipper Length (mm)", "Body Mass (g)"]
+pirms = len(dati)
+dati = dati.dropna(subset=meri)
+izmestas["Trūkst ķermeņa mēru (knābis, spārns, svars)"] = pirms - len(dati)
+
+# Izmetam rindas bez dzimuma, nevis aizpildām tās, jo tādu ir tikai dažas un uzminēts dzimums būtu izdomāti dati, bet pārējās rindās dzimums ir noderīga pazīme (tēviņi ir lielāki)
+pirms = len(dati)
+dati = dati.dropna(subset=["Sex"])
+izmestas["Trūkst dzimuma (Sex)"] = pirms - len(dati)
+
+# Izmetam abas izotopu kolonnas, nevis rindas, jo asins analīzes nav veiktas visiem putniem un rindu mešana mums atņemtu vēl vairāk pingvīnu, bet sugu labi atšķir jau ķermeņa mēri
+trukst_izotopu = int(dati[["Delta 15 N (o/oo)", "Delta 13 C (o/oo)"]].isna().any(axis=1).sum())
+dati = dati.drop(columns=["Delta 15 N (o/oo)", "Delta 13 C (o/oo)"])
+print(f"Izmestas izotopu kolonnas Delta 15 N un Delta 13 C (tās trūka {trukst_izotopu} rindās, kuras tādējādi saglabājām)")
+
+print("Izmestās rindas pēc iemesla:")
+for iemesls, skaits in izmestas.items():
+    print(f"  {iemesls}: {skaits}")
+print(f"Kopā izmestas rindas: {sakuma_rindas - len(dati)}")
+print(f"Atlikušās rindas: {len(dati)}")
+print(f"Vēl palikušās trūkstošās vērtības: {int(dati.isna().sum().sum())}")
